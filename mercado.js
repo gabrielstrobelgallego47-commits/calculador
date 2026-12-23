@@ -1,0 +1,18 @@
+// Datos de mercado. La revisión diaria actualiza este archivo; en la web publicada, /api/mercado trae además los del BCE.
+// Solo cifras comprobadas en la fuente enlazada. f = día al que corresponde (AAAA-MM-DD, o AAAA-MM si es mensual).
+window.MERCADO = [
+  { id: 'euribor', n: 'Euríbor a 12 meses', num: 3.352, d: 3, u: '%', f: '2026-12-22', url: 'https://www.euribor.com.es/2026/12/22/euribor-rompe-racha-alcista/', calc: 'hipoteca-variable', que: 'Recalcula tu hipoteca' },
+  { id: 'bce', n: 'Tipo de depósito del BCE', num: 2.75, d: 2, u: '%', f: '2026-12-17', url: 'https://capital.es/economia/el-bce-eleva-el-tipo-de-deposito-al-2-75-en-su-tercera-subida-de-2026/243156', calc: 'deposito', que: 'Calcula un depósito' },
+  { id: 'ipc', n: 'Inflación en España', num: 4.0, d: 1, u: '%', f: '2026-11', url: 'https://x.com/es_INE/status/2132747536473432395', calc: 'inflacion', que: 'Mira cuánto pierde tu dinero' },
+  { id: 'letras', n: 'Letras del Tesoro a 12 meses', num: 3.096, d: 3, u: '%', f: '2026-12-01', url: 'https://www.rankia.com/blog/mejores-depositos/7573672-letras-tesoro-diciembre-2026', calc: 'letras-tesoro', que: 'Calcula lo que ganarías' },
+  { id: 'ibex', n: 'Ibex 35, redondeado', num: 19300, d: 0, u: '', f: '2026-12-22', url: 'https://capital.es/economia/mercados-e-inversion/el-ibex-35-cierra-con-una-subida-del-0-84-y-alcanza-los-19-300-puntos/244203', calc: 'interes-compuesto', que: 'Simula una inversión' },
+  { id: 'USD', n: 'Dólares por euro', num: 1.07, d: 4, u: '', f: '2026-12-22', url: 'https://capital.es/economia/mercados-e-inversion/el-ibex-35-cierra-con-una-subida-del-0-84-y-alcanza-los-19-300-puntos/244203', calc: 'cambio-divisas', que: 'Calcula un cambio' }
+];
+// Qué dato se ofrece en cada campo. ini: además es el valor inicial.
+window.USOS = {
+  'hipoteca-variable.e': { id: ['euribor'], ini: true }, 'fija-o-variable.e': { id: ['euribor'] },
+  'inflacion.i': { id: ['ipc'] }, 'rentabilidad-real.i': { id: ['ipc'] }, 'subida-sueldo.i': { id: ['ipc'] },
+  'ratio-sharpe.f': { id: ['letras'] }, 'capm.f': { id: ['letras'] }, 'black-scholes.r': { id: ['letras'] },
+  'letras-tesoro.p': { id: ['letras'], de: r => +(1000 / (1 + r / 100 * 364 / 360)).toFixed(2), ini: true },
+  'pips-forex.q': { id: ['USD'], ini: true }, 'cambio-divisas.m': { id: ['USD', 'GBP', 'CHF', 'JPY', 'MXN', 'BRL'], ini: true }
+};

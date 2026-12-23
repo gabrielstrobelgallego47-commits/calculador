@@ -1,0 +1,1 @@
+{ "name": "calculadoras-financieras", "private": true, "scripts": { "build": "node construir.js" } }
