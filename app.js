@@ -309,13 +309,18 @@ const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({ id: cur?.id, raw, q, cat }));
 const start = d => { if (d?.q) q = String(d.q); if (d?.cat in CATS) cat = d.cat; route(d?.id && d.id === (FIJA ? window.PAGINA : location.hash.slice(1)) ? d.raw : undefined); };
 aplicaMercado();
-// En la web publicada se piden los datos del BCE; si falla, quedan los de mercado.js
-if (FIJA) fetch('/api/mercado/').then(r => r.ok ? r.json() : []).then(l => {
+// En la web publicada se piden los datos oficiales al abrir y cada 15 minutos; si falla, quedan los de mercado.js
+let pedido = 0;
+const pideMercado = () => { pedido = Date.now(); fetch('/api/mercado/').then(r => r.ok ? r.json() : []).then(l => {
   if (!Array.isArray(l)) return; const M = window.MERCADO, antes = cur && defaults(cur); let hay = false;
-  for (const x of l) { const m = M.find(m => m.id === x.id); if (!Number.isFinite(x.num) || !/^https:\/\//.test(x.url)) continue; if (!m) M.push(x); else if (x.f.padEnd(10, '-00') > m.f.padEnd(10, '-00')) Object.assign(m, x); else continue; hay = true; }
+  for (const x of l) { const m = M.find(m => m.id === x.id); if (!Number.isFinite(x.num) || !/^https:\/\//.test(x.url)) continue; if (!m) M.push(x); else if (x.f.padEnd(10, '-00') >= m.f.padEnd(10, '-00')) Object.assign(m, x); else continue; hay = true; }
   if (!hay) return; aplicaMercado();
   if (cur) { const d = defaults(cur); for (const k in d) if (raw[k] === antes[k]) { raw[k] = d[k]; const i = document.getElementById('f-' + k), s = document.getElementById('s-' + k); if (i && i !== document.activeElement) i.value = d[k]; if (s) { s.value = parse(d[k]); relleno(s); } } draw(); }
   else { const t = main.querySelector('.merc'); if (t) t.outerHTML = mercado(); }
-}).catch(() => {});
+}).catch(() => {}); };
+if (FIJA) {
+  pideMercado(); const toca = () => { if (!document.hidden && Date.now() - pedido > 9e5) pideMercado(); };
+  setInterval(toca, 6e4); document.addEventListener('visibilitychange', toca);
+}
 if (hot?.ready) hot.ready(start); else start(hot?.data);
 }

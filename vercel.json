@@ -3,5 +3,6 @@
   "framework": null,
   "buildCommand": "node construir.js",
   "outputDirectory": "dist",
-  "trailingSlash": true
+  "trailingSlash": true,
+  "functions": { "api/mercado.js": { "maxDuration": 30 } }
 }

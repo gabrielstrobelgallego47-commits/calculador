@@ -4,7 +4,7 @@ Web estática sin dependencias. `node construir.js https://dominio carpeta` gene
 
 - `base.js`: fórmulas comunes y datos fiscales. `c1.js` a `c4.js`: las calculadoras.
 - `mercado.js`: datos de mercado con fecha y fuente, y en qué campos se ofrecen.
-- `api/mercado.js`: función de Vercel que trae el último dato del BCE.
+- `api/mercado.js`: función de Vercel que trae los últimos datos del BCE, el Banco de España y el INE.
 - `pruebas/`: `node pruebas/run.js` comprueba las fórmulas; el resto necesita Playwright.
 - `enlaces.js`: enlaces propios o de afiliado.
 
