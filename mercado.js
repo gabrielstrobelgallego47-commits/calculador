@@ -1,12 +1,12 @@
 // Datos de mercado. La revisión diaria actualiza este archivo; en la web publicada, /api/mercado trae además los del BCE.
 // Solo cifras comprobadas en la fuente enlazada. f = día al que corresponde (AAAA-MM-DD, o AAAA-MM si es mensual).
 window.MERCADO = [
-  { id: 'euribor', n: 'Euríbor a 12 meses', num: 3.352, d: 3, u: '%', f: '2026-12-22', url: 'https://www.euribor.com.es/2026/12/22/euribor-rompe-racha-alcista/', calc: 'hipoteca-variable', que: 'Recalcula tu hipoteca' },
+  { id: 'euribor', n: 'Euríbor a 12 meses', num: 3.368, d: 3, u: '%', f: '2026-12-23', url: 'https://www.euribor.com.es/2026/12/23/el-euribor-23-diciembre/', calc: 'hipoteca-variable', que: 'Recalcula tu hipoteca' },
   { id: 'bce', n: 'Tipo de depósito del BCE', num: 2.75, d: 2, u: '%', f: '2026-12-17', url: 'https://capital.es/economia/el-bce-eleva-el-tipo-de-deposito-al-2-75-en-su-tercera-subida-de-2026/243156', calc: 'deposito', que: 'Calcula un depósito' },
   { id: 'ipc', n: 'Inflación en España', num: 4.0, d: 1, u: '%', f: '2026-11', url: 'https://x.com/es_INE/status/2132747536473432395', calc: 'inflacion', que: 'Mira cuánto pierde tu dinero' },
   { id: 'letras', n: 'Letras del Tesoro a 12 meses', num: 3.096, d: 3, u: '%', f: '2026-12-01', url: 'https://www.rankia.com/blog/mejores-depositos/7573672-letras-tesoro-diciembre-2026', calc: 'letras-tesoro', que: 'Calcula lo que ganarías' },
-  { id: 'ibex', n: 'Ibex 35, redondeado', num: 19300, d: 0, u: '', f: '2026-12-22', url: 'https://capital.es/economia/mercados-e-inversion/el-ibex-35-cierra-con-una-subida-del-0-84-y-alcanza-los-19-300-puntos/244203', calc: 'interes-compuesto', que: 'Simula una inversión' },
-  { id: 'USD', n: 'Dólares por euro', num: 1.07, d: 4, u: '', f: '2026-12-22', url: 'https://capital.es/economia/mercados-e-inversion/el-ibex-35-cierra-con-una-subida-del-0-84-y-alcanza-los-19-300-puntos/244203', calc: 'cambio-divisas', que: 'Calcula un cambio' }
+  { id: 'ibex', n: 'Ibex 35', num: 19464.3, d: 1, u: '', f: '2026-12-23', url: 'https://www.cantabriaeconomica.com/la-economia-hoy/el-ibex-35-choca-contra-los-19-500-puntos-pero-mantiene-su-rally-prenavideno-085/', calc: 'interes-compuesto', que: 'Simula una inversión' },
+  { id: 'USD', n: 'Dólares por euro', num: 1.0669, d: 4, u: '', f: '2026-12-23', url: 'https://www.cantabriaeconomica.com/la-economia-hoy/el-ibex-35-choca-contra-los-19-500-puntos-pero-mantiene-su-rally-prenavideno-085/', calc: 'cambio-divisas', que: 'Calcula un cambio' }
 ];
 // Qué dato se ofrece en cada campo. ini: además es el valor inicial.
 window.USOS = {

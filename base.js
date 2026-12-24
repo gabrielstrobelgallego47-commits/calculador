@@ -107,9 +107,10 @@ const redTrabajo = r => r <= 14852 ? 7302 : r <= 17673.52 ? 7302 - 1.75 * (r - 1
 // Cuotas del trabajador. exceso = parte mensual por encima de la base máxima (cotización de solidaridad)
 const solidaridad = (m, t) => { const x = Math.max(0, m - BASE_MAX), a = BASE_MAX * .1, b = BASE_MAX * .5; return (Math.min(x, a) * t[0] + Math.max(0, Math.min(x, b) - a) * t[1] + Math.max(0, x - b) * t[2]) / 100; };
 const ssTrabajador = (bruto, temporal) => 12 * (Math.min(bruto / 12, BASE_MAX) * (temporal ? 6.55 : 6.5) / 100 + solidaridad(bruto / 12, [.19, .21, .24]));
-function sueldo(bruto, ca, edad = '0', hijos = 0, peq = 0, temporal = false) {
-  const ss = ssTrabajador(bruto, temporal), rnt = Math.max(0, bruto - ss), base = Math.max(0, rnt - 2000 - redTrabajo(rnt));
-  const smi = Math.max(0, 590.89 - .2 * Math.max(0, bruto - 17094));
+// a27: reglas aprobadas para 2027 (MEI del trabajador del 0,15 al 0,17 % y nueva deducción por trabajo), por debajo de la base máxima
+function sueldo(bruto, ca, edad = '0', hijos = 0, peq = 0, temporal = false, a27 = false) {
+  const ss = ssTrabajador(bruto, temporal) + (a27 ? bruto * .0002 : 0), rnt = Math.max(0, bruto - ss), base = Math.max(0, rnt - 2000 - redTrabajo(rnt));
+  const smi = a27 ? Math.max(0, 1033.58 - .2 * Math.max(0, bruto - 18004)) : Math.max(0, 590.89 - .2 * Math.max(0, bruto - 17094));
   const irpf = Math.max(0, cuotaIRPF(base, ca, minimo(edad, hijos, peq)) - smi);
   return { ss, base, irpf, neto: bruto - ss - irpf };
 }
