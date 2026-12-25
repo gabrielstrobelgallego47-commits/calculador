@@ -272,7 +272,7 @@ function calc(c, keep) {
   const fld = ([id, lab, d, u, op]) => { const i = 'f-' + id, un = u.replace('-', ''); return `<label for="${i}">${lab}<span class="in" data-for="${i}">${op ? `<select id="${i}">${op.map(([k, t]) => `<option value="${k}"${raw[id] === k ? ' selected' : ''}>${t}</option>`).join('')}</select>` : `<input id="${i}" ${u === 'fecha' ? 'type="date"' : `type="text" inputmode="${u === 'lista' || u.endsWith('-') ? 'text' : 'decimal'}"`} value="${esc(raw[id])}" autocomplete="off">${['', 'fecha', 'lista'].includes(un) ? '' : `<span>${un}</span>`}`}</span></label>${typeof d === 'number' ? desliza([id, lab, d, u]) : ''}`.replace(/^/, '<div class="cpo">') + (usos(c, id).length ? `<div class="vivo" id="v-${id}">${directo(c, id)}</div>` : '') + '</div>'; };
   const rel = CALCS.filter(x => x.cat === c.cat && x !== c), k = CALCS.filter(x => x.cat === c.cat).indexOf(c), near = range(Math.min(6, rel.length), n => rel[(k + n) % rel.length]);
   main.innerHTML = `<div class="cab"><div class="band"><a class="volver" href="${L(FIJA ? c.cat : 'inicio')}">← ${CATS[c.cat]}</a><h1>${c.t}</h1><p>${c.d}</p></div></div>
-    <div class="band calc"><form>${c.f.map(fld).join('')}<div class="acc"><button type="button" id="guarda">Guardar para comparar</button><button type="button" id="reset">Restablecer</button><button type="button" id="copy">Copiar resultado</button><button type="button" id="fav"></button></div></form><div class="der"><div class="princ" id="princ"></div><section class="res" id="res" aria-label="Resultado"></section></div></div>
+    <div class="band calc"><form>${c.f.map(fld).join('')}<div class="acc"><button type="button" id="guarda">Guardar para comparar</button><button type="button" id="reset">Restablecer</button><button type="button" id="copy">Copiar resultado</button>${FIJA ? '<button type="button" id="share">Compartir enlace</button><button type="button" id="print">Imprimir o guardar PDF</button>' : ''}<button type="button" id="fav"></button></div></form><div class="der"><div class="princ" id="princ"></div><section class="res" id="res" aria-label="Resultado"></section></div></div>
     <section class="band sen" id="sen" hidden></section>
     <div class="band"><div class="expl"><h2>Cómo se calcula</h2><p>${c.e}</p></div>${oferta(c)}<h2 class="rel">Más de ${CATS[c.cat].toLowerCase().replace('latino', 'Latino')}</h2></div><div class="band campo sim">${near.map(simple).join('')}</div><div id="mini" class="mini" aria-hidden="true"><span></span><b></b></div>`;
   previo = null; trazo = null; sens = null; if (guardado?.id !== c.id) guardado = null;
@@ -295,6 +295,16 @@ function calc(c, keep) {
     const { v, bad } = values(c); let t; try { if (bad.length) throw 0; t = c.t + '\n' + c.f.map(([id, l, , u, op]) => l + ': ' + (op ? op.find(o => o[0] === raw[id])[1] : raw[id] + (['', 'fecha', 'lista'].includes(u) ? '' : ' ' + u.replace('-', '')))).join('\n') + '\n\n' + c.c(v).r.map(r => r[0] + ': ' + fmt(r[1], r[2])).join('\n'); await navigator.clipboard.writeText(t); copy.textContent = 'Copiado'; } catch { copy.textContent = 'No se pudo copiar'; }
     setTimeout(() => copy.textContent = 'Copiar resultado', 1800);
   });
+  const sh = document.getElementById('share');
+  if (sh) {
+    // El enlace lleva los datos escritos detrás de #, así Google no lo ve como otra página
+    sh.addEventListener('click', async () => {
+      const url = location.origin + location.pathname + '#v=' + encodeURIComponent(JSON.stringify(raw));
+      try { if (navigator.share && matchMedia('(pointer:coarse)').matches) await navigator.share({ title: c.t, url }); else { await navigator.clipboard.writeText(url); sh.textContent = 'Enlace copiado'; } } catch (e) { if (e.name !== 'AbortError') sh.textContent = 'No se pudo copiar'; }
+      setTimeout(() => sh.textContent = 'Compartir enlace', 1800);
+    });
+    document.getElementById('print').addEventListener('click', () => print());
+  }
   main.querySelector('.volver').addEventListener('click', () => { cat = c.cat; q = ''; });
   draw(); preparaSens(c);
 }
@@ -307,7 +317,9 @@ if (!FIJA) addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
 // Conserva lo escrito cuando la página se actualiza a una versión nueva
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({ id: cur?.id, raw, q, cat }));
-const start = d => { if (d?.q) q = String(d.q); if (d?.cat in CATS) cat = d.cat; route(d?.id && d.id === (FIJA ? window.PAGINA : location.hash.slice(1)) ? d.raw : undefined); };
+// Datos que llegan en un enlace compartido
+const compartido = () => { if (!FIJA || !location.hash.startsWith('#v=')) return; try { return JSON.parse(decodeURIComponent(location.hash.slice(3))); } catch {} };
+const start = d => { if (d?.q) q = String(d.q); if (d?.cat in CATS) cat = d.cat; route(d?.id && d.id === (FIJA ? window.PAGINA : location.hash.slice(1)) ? d.raw : compartido()); };
 aplicaMercado();
 // En la web publicada se piden los datos oficiales al abrir y cada 15 minutos; si falla, quedan los de mercado.js
 let pedido = 0;

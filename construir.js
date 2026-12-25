@@ -11,7 +11,7 @@ const urls = [];
 function page(id, title, desc, body, ld, index = true) {
   const r = id ? '../' : '', url = dom + '/' + (id ? id + '/' : '');
   let h = src.replace(/<title>.*?<\/title>/, `<title>${esc(title)}</title>`).replace(/<meta name="claude:search".*\n/, '')
-    .replace(/<meta name="description" content=".*?">/, `<meta name="description" content="${esc(desc)}">\n<link rel="canonical" href="${url}">\n<meta property="og:title" content="${esc(title)}">\n<meta property="og:description" content="${esc(desc)}">\n<meta property="og:url" content="${url}">\n<meta property="og:type" content="website">\n<meta property="og:locale" content="es_ES">${index ? '' : '\n<meta name="robots" content="noindex">'}`)
+    .replace(/<meta name="description" content=".*?">/, `<meta name="description" content="${esc(desc)}">\n<link rel="canonical" href="${url}">\n<meta property="og:title" content="${esc(title)}">\n<meta property="og:description" content="${esc(desc)}">\n<meta property="og:url" content="${url}">\n<meta property="og:type" content="website">\n<meta property="og:locale" content="es_ES">\n<meta property="og:image" content="${dom}/og.png">\n<meta name="twitter:card" content="summary_large_image">${index ? '' : '\n<meta name="robots" content="noindex">'}`)
     .replace('href="estilo.css"', `href="${r}estilo.css"`).replaceAll('href="#inicio"', `href="${r || './'}"`).replace(/href="#(favoritas|datos)"/g, `href="${r}$1/"`)
     .replace('<main id="main"></main>', `<main id="main">${body}</main>`)
     .replace(/<script src="/g, `<script src="${r}`).replace('<script src=', `<script>window.PAGINA = '${id || 'inicio'}'; window.RAIZ = '${r}';</script>\n<script src=`);
@@ -32,7 +32,8 @@ for (const c of K) {
 }
 page('datos', 'Datos y fuentes de las calculadoras', 'De dónde salen los datos fiscales y laborales que usan las calculadoras.', '<div class="band intro"><h1>Datos y fuentes</h1></div>');
 page('favoritas', 'Tus calculadoras favoritas', 'Las calculadoras que has guardado en este navegador.', '', null, false);
-for (const f of [...JS, 'estilo.css']) fs.copyFileSync(path.join(__dirname, f), path.join(out, f));
+fs.writeFileSync(path.join(out, '404.html'), src.replace(/<title>.*?<\/title>/, '<title>Página no encontrada</title>\n<meta name="robots" content="noindex">').replace(/<meta name="claude:search".*\n/, '').replace('href="estilo.css"', 'href="/estilo.css"').replaceAll('href="#inicio"', 'href="/"').replace(/href="#(favoritas|datos)"/g, 'href="/$1/"').replace('<main id="main"></main>', '<main id="main"><div class="band intro"><h1>Esta página no existe</h1><p><a href="/">Ver todas las calculadoras</a></p></div></main>').replace(/<script src=.*\n/g, ''));
+for (const f of [...JS, 'estilo.css', 'og.png']) fs.copyFileSync(path.join(__dirname, f), path.join(out, f));
 fs.writeFileSync(path.join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`);
 fs.writeFileSync(path.join(out, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${dom}/sitemap.xml\n`);
 console.log(`${urls.length} páginas para Google en ${out}`);
