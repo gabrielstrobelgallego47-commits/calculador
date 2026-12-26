@@ -99,17 +99,17 @@ const CCAA = {
 };
 const CCAA_OPT = Object.keys(CCAA).map(k => [k, k]);
 const EDAD_OPT = [['0', 'Menos de 65'], ['1', 'De 65 a 74'], ['2', '75 o más']];
-const BASE_MAX = 5101.2, INTERES_LEGAL = 3.25, PENSION_MAX = 3359.6;
+const BASE_MAX = 5101.2, BASE_MAX_27 = 5340.9, INTERES_LEGAL = 3.25, PENSION_MAX = 3359.6;
 const EURIBOR = 3.314; // media de noviembre de 2026
 const minimo = (edad, hijos, peq) => 5550 + [0, 1150, 2550][+edad] + sum(range(Math.min(hijos, 20), k => [2400, 2700, 4000][k] ?? 4500)) + 2800 * Math.min(peq, hijos);
 const cuotaIRPF = (base, ca, min) => Math.max(0, tax(base, ESTATAL) - tax(Math.min(min, base), ESTATAL)) + Math.max(0, tax(base, CCAA[ca]) - tax(Math.min(min, base), CCAA[ca]));
 const redTrabajo = r => r <= 14852 ? 7302 : r <= 17673.52 ? 7302 - 1.75 * (r - 14852) : r < 19747.5 ? 2364.34 - 1.14 * (r - 17673.52) : 0;
 // Cuotas del trabajador. exceso = parte mensual por encima de la base máxima (cotización de solidaridad)
-const solidaridad = (m, t) => { const x = Math.max(0, m - BASE_MAX), a = BASE_MAX * .1, b = BASE_MAX * .5; return (Math.min(x, a) * t[0] + Math.max(0, Math.min(x, b) - a) * t[1] + Math.max(0, x - b) * t[2]) / 100; };
-const ssTrabajador = (bruto, temporal) => 12 * (Math.min(bruto / 12, BASE_MAX) * (temporal ? 6.55 : 6.5) / 100 + solidaridad(bruto / 12, [.19, .21, .24]));
-// a27: reglas aprobadas para 2027 (MEI del trabajador del 0,15 al 0,17 % y nueva deducción por trabajo), por debajo de la base máxima
+const solidaridad = (m, t, B = BASE_MAX) => { const x = Math.max(0, m - B), a = B * .1, b = B * .5; return (Math.min(x, a) * t[0] + Math.max(0, Math.min(x, b) - a) * t[1] + Math.max(0, x - b) * t[2]) / 100; };
+const ssTrabajador = (bruto, temporal, a27) => { const B = a27 ? BASE_MAX_27 : BASE_MAX; return 12 * (Math.min(bruto / 12, B) * ((temporal ? 6.55 : 6.5) + (a27 ? .02 : 0)) / 100 + solidaridad(bruto / 12, a27 ? [.23, .25, .29] : [.19, .21, .24], B)); };
+// a27: reglas aprobadas para 2027 (base máxima, MEI del 0,15 al 0,17 %, solidaridad y nueva deducción por trabajo)
 function sueldo(bruto, ca, edad = '0', hijos = 0, peq = 0, temporal = false, a27 = false) {
-  const ss = ssTrabajador(bruto, temporal) + (a27 ? bruto * .0002 : 0), rnt = Math.max(0, bruto - ss), base = Math.max(0, rnt - 2000 - redTrabajo(rnt));
+  const ss = ssTrabajador(bruto, temporal, a27), rnt = Math.max(0, bruto - ss), base = Math.max(0, rnt - 2000 - redTrabajo(rnt));
   const smi = a27 ? Math.max(0, 1033.58 - .2 * Math.max(0, bruto - 18004)) : Math.max(0, 590.89 - .2 * Math.max(0, bruto - 17094));
   const irpf = Math.max(0, cuotaIRPF(base, ca, minimo(edad, hijos, peq)) - smi);
   return { ss, base, irpf, neto: bruto - ss - irpf };

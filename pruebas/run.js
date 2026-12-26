@@ -39,4 +39,5 @@ for(const c of CALCS)if(process.argv[2])console.log(c.id,'|',R(c.id).map(x=>x[0]
 T('SMI 2027 sin IRPF',api.sueldo(18004,'Andalucía','0',0,0,false,true).irpf,0);T('MEI 2027 30000 +6',api.sueldo(30000,'Madrid','0',0,0,false,true).ss-api.sueldo(30000,'Madrid').ss,6);T('deduccion 2027 en 23171,89',api.sueldo(23171.89,'Madrid','0',0,0,false,true).irpf-api.sueldo(23171.89,'Madrid').irpf,-0.6,1);
 T('pension min 2027',R('subida-pension-2027',{p:936.2,m:'u'})[0][1]*14,14266);T('pension max 2027',R('subida-pension-2027',{p:3400})[0][1]*14,48734);T('pension 1200',R('subida-pension-2027')[0][1],1242);
 T('Colombia 2027 mínimo',R('sueldo-colombia-2027')[0][1],2067780.32,.01);T('Colombia 2027 sin auxilio',R('sueldo-colombia-2027',{s:4000000})[0][1],3680000);
+T('nomina 2027: SS de 100.000',R('nomina-2027',{b:100000})[4][1],4268.76,.01);
 T('tope: 24 TIN',R('tope-22-tae')[0][1],26.8242,.001);T('tope: TAE 22 exacta, sin exceso',R('tope-22-tae',{r:((1.22**(1/12))-1)*1200})[5][1],0);T('tope: revolving TIN',R('tope-22-tae',{t:'r',r:21})[0][1],21);
