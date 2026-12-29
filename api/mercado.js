@@ -13,7 +13,7 @@ function leer(csv) {
   return filas.map(l => { const v = l.split(','); return Object.fromEntries(h.map((k, i) => [k, v[i]])); }).filter(c => /^\d{4}-\d{2}(-\d{2})?$/.test(c.TIME_PERIOD) && c.OBS_VALUE !== '' && isFinite(c.OBS_VALUE));
 }
 const pide = async (url, tipo) => {
-  const a = await fetch(url, { signal: AbortSignal.timeout(25000) });
+  const a = await fetch(url, { signal: AbortSignal.timeout(50000) });
   if (!a.ok) throw new Error(url + ': ' + a.status);
   return a[tipo]();
 };

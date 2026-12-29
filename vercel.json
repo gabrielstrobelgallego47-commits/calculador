@@ -4,5 +4,5 @@
   "buildCommand": "node construir.js",
   "outputDirectory": "dist",
   "trailingSlash": true,
-  "functions": { "api/mercado.js": { "maxDuration": 30 } }
+  "functions": { "api/mercado.js": { "maxDuration": 60 } }
 }
